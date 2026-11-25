@@ -96,3 +96,12 @@ export interface UserRowProps {
   onSaved: (user: AdminUser) => void;
   onDeleted: (id: string) => void;
 }
+
+export const ORDER_LABELS: Record<OrderStatus, string> = {
+  PENDING: "Pendente",
+  CONFIRMED: "Confirmado",
+  PRODUCING: "Em Produção",
+  SHIPPED: "Enviado",
+  CANCELLED: "Cancelado",
+  DELIVERED: "Entregue",
+};

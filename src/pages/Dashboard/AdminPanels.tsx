@@ -22,9 +22,13 @@ import {
 import { OrderStatus } from "../../types/order";
 import { ItemLocation } from "../../types/product";
 import * as S from "../../style/pages/Dashboard.styles";
-import { EMPTY_PRODUCT } from "./interface";
 
-type ProductForm = typeof EMPTY_PRODUCT;
+import {
+  EMPTY_PRODUCT,
+  ORDER_LABELS,
+  ProductForm,
+  UserRowProps,
+} from "./interface";
 
 function panelError(reason: unknown) {
   return reason instanceof Error
@@ -353,15 +357,7 @@ export function ProductsAdmin() {
   );
 }
 
-function UserRow({
-  value,
-  onSaved,
-  onDeleted,
-}: {
-  value: AdminUser;
-  onSaved: (user: AdminUser) => void;
-  onDeleted: (id: string) => void;
-}) {
+function UserRow({ value, onSaved, onDeleted }: UserRowProps) {
   const [user, setUser] = useState(value.user);
   const [role, setRole] = useState<AdminRole>(value.role);
   const [blocked, setBlocked] = useState(value.blocked);
@@ -500,15 +496,6 @@ export function UsersAdmin() {
     </S.UserList>
   );
 }
-
-const ORDER_LABELS: Record<OrderStatus, string> = {
-  PENDING: "Pendente",
-  CONFIRMED: "Confirmado",
-  PRODUCING: "Em produção",
-  SHIPPED: "Enviado",
-  DELIVERED: "Entregue",
-  CANCELLED: "Cancelado",
-};
 
 export function OrdersAdmin() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);

@@ -157,3 +157,9 @@ export function useDashboard() {
 }
 
 //AdminPanel
+
+export function panelError(reason: unknown) {
+  return reason instanceof Error
+    ? reason.message
+    : "Não foi possível concluir a operação";
+}
