@@ -1,5 +1,5 @@
 import ProductGalleryEditor from "../../components/ProductGalleryEditor";
-import { FormEvent, useEffect, useState } from "react";
+import { SubmitEvent, useEffect, useState } from "react";
 import { formatPrice } from "../../components/ProductCard/handler";
 import {
   createAdminProduct,
@@ -30,11 +30,7 @@ import {
   UserRowProps,
 } from "./interface";
 
-function panelError(reason: unknown) {
-  return reason instanceof Error
-    ? reason.message
-    : "Não foi possível concluir a operação.";
-}
+import { panelError } from "./handler";
 
 export function ProductsAdmin() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -88,7 +84,7 @@ export function ProductsAdmin() {
     setMessage("");
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
     setMessage("");

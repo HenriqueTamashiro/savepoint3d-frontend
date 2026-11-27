@@ -1,7 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, SubmitEvent } from "react";
 import { fetchPost, persistPost, uploadPostImage } from "../../services/api";
+
+import {
+  createAdminProduct,
+  fetchAdminProducts,
+  removeAdminProduct,
+  updateAdminProduct,
+} from "../../services/admin";
+
 import { Post } from "../../types/post";
-import { EditableSection, EDITABLE_SECTIONS } from "./interface";
+
+import {
+  EditableSection,
+  EDITABLE_SECTIONS,
+  EMPTY_PRODUCT,
+  ProductForm,
+} from "./interface";
+import { AdminProduct, AdminProductInput } from "../../types/admin";
 
 function createSectionPost(section: EditableSection): Post {
   return {
@@ -162,4 +177,62 @@ export function panelError(reason: unknown) {
   return reason instanceof Error
     ? reason.message
     : "Não foi possível concluir a operação";
+}
+
+function toProductForm(product: AdminProduct): ProductForm {
+  return {
+    name: product.name,
+    location: product.location ?? "",
+    tag: product.tag,
+    active: product.active,
+    alt: product.alt,
+    category: product.category,
+    categoryLabel: product.categoryLabel,
+    galleryImages: product.galleryImages.map(({ imageUrl, alt }) => ({
+      imageUrl,
+      alt,
+    })),
+    imageUrl: product.imageUrl,
+    price: String(product.price),
+    material: product.material,
+    scale: product.scale,
+    stock: product.stock === null ? "" : String(product.stock),
+  };
+}
+
+function toProductInput(
+  form: ProductForm,
+  editId: string | null,
+): AdminProductInput {
+  return {
+    category: form.category,
+    categoryLabel: form.categoryLabel,
+    name: form.name,
+    scale: form.scale,
+    material: form.material,
+    price: String(form.price),
+    tag: form.tag ?? "",
+    stock: form.stock === "" ? null : Number(form.stock),
+    imageUrl: form.imageUrl,
+    galleryImages: form.galleryImages,
+    alt: form.alt,
+    location: form.location || undefined,
+    ...(editId ? { active: form.active } : {}),
+  };
+}
+
+export function useProductsAdmin() {
+  const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [form, setForm] = useState<ProductForm>(EMPTY_PRODUCT);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    fetchAdminProducts()
+      .then(setProducts)
+      .catch((reason) => setMessage(panelError(reason)))
+      .finally(() => setLoading(false));
+  }, []);
 }

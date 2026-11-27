@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { SubmitEvent, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loginAccount, registerAccount } from "../../services/auth";
 
@@ -18,7 +18,7 @@ export function useAuthForm(mode: AuthMode) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
@@ -46,12 +46,17 @@ export function useAuthForm(mode: AuthMode) {
       const state = location.state as RedirectState | null;
       const isAdmin = session.role.toLowerCase() === "admin";
       const requestedPath = state?.from?.pathname;
-      const destination = requestedPath === "/dashboard" && !isAdmin
-        ? "/minha-conta"
-        : requestedPath ?? (isAdmin ? "/dashboard" : "/minha-conta");
+      const destination =
+        requestedPath === "/dashboard" && !isAdmin
+          ? "/minha-conta"
+          : (requestedPath ?? (isAdmin ? "/dashboard" : "/minha-conta"));
       navigate(destination, { replace: true });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Não foi possível autenticar.");
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Não foi possível autenticar.",
+      );
     } finally {
       setLoading(false);
     }
