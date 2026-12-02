@@ -49,6 +49,13 @@ export interface OrderCustomerInput {
   phone: string;
 }
 
+// Resposta de GET /api/me/buyer-profile e corpo de PUT /api/me/buyer-profile.
+// Na resposta, complement vem sempre (string vazia quando não há).
+export interface BuyerProfile {
+  customer: OrderCustomerInput;
+  shipping: Required<ShippingAddressInput>;
+}
+
 export interface ShippingAddressInput {
   zip: string;
   street: string;

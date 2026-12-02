@@ -27,7 +27,11 @@ export function detectCardBrand(number: string): string {
   if (/^4/.test(digits)) return "visa";
   if (/^(5[1-5]|2[2-7])/.test(digits)) return "master";
   if (/^3[47]/.test(digits)) return "amex";
-  if (/^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(digits))
+  if (
+    /^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(
+      digits,
+    )
+  )
     return "elo";
   if (/^(606282|3841)/.test(digits)) return "hipercard";
   return "cartao";
@@ -43,7 +47,14 @@ export const fakeCardTokenizer: CardTokenizer = {
     const outcome = lastDigits === "0002" ? "declined" : "approved";
     // Simula a latência do SDK real
     await new Promise((resolve) => setTimeout(resolve, 400));
-    return { token: `fake_tok.${outcome}.${brand}.${lastDigits}`, brand, lastDigits };
+    // A validade vai no token para o gateway fake poder "salvar" o cartão
+    // (um gateway real descobre a validade pelo próprio token).
+    const [month, year] = card.expiry.split("/");
+    return {
+      token: `fake_tok.${outcome}.${brand}.${lastDigits}.${month}.${year}`,
+      brand,
+      lastDigits,
+    };
   },
 };
 

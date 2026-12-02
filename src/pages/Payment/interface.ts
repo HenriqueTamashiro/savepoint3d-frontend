@@ -20,3 +20,6 @@ export const METHOD_LABELS: Record<PaymentMethod, string> = {
   PIX: "Pix",
   CARD: "Cartão de crédito",
 };
+
+// Valor de "selectedCard" quando a pessoa vai digitar um cartão novo.
+export const NEW_CARD = "new";

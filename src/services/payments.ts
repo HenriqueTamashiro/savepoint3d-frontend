@@ -1,4 +1,4 @@
-import { Payment, PaymentInput } from "../types/payment";
+import { Payment, PaymentInput, SavedCard } from "../types/payment";
 import { authenticatedRequest, normalizePayment } from "./orders";
 
 // POST /api/orders/:orderId/payments
@@ -21,4 +21,17 @@ export async function simulatePixPaid(paymentId: string): Promise<Payment> {
     { method: "POST" },
   );
   return normalizePayment((await response.json()) as Payment);
+}
+
+// GET /api/me/cards: cartões salvos do usuário logado.
+export async function fetchSavedCards(): Promise<SavedCard[]> {
+  const response = await authenticatedRequest("/api/me/cards");
+  return (await response.json()) as SavedCard[];
+}
+
+// DELETE /api/me/cards/:cardId → 204 (sem corpo, por isso não lemos json).
+export async function deleteSavedCard(cardId: string): Promise<void> {
+  await authenticatedRequest(`/api/me/cards/${encodeURIComponent(cardId)}`, {
+    method: "DELETE",
+  });
 }

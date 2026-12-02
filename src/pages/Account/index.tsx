@@ -6,6 +6,7 @@ import { getAuthSession, logout } from "../../services/auth";
 import { fetchMyOrders } from "../../services/orders";
 import { Order, OrderStatus } from "../../types/order";
 import Dashboard from "../Dashboard";
+import MyData from "./MyData";
 import * as S from "../../style/pages/Account.styles";
 
 type AccountTab = "overview" | "orders" | "favorites" | "addresses" | "admin";
@@ -14,7 +15,7 @@ const TABS: { key: AccountTab; label: string; number: string }[] = [
   { key: "overview", label: "Visão geral", number: "01" },
   { key: "orders", label: "Meus pedidos", number: "02" },
   { key: "favorites", label: "Favoritos", number: "03" },
-  { key: "addresses", label: "Endereços", number: "04" },
+  { key: "addresses", label: "Meus dados", number: "04" },
 ];
 
 const ADMIN_TAB: { key: AccountTab; label: string; number: string } = {
@@ -355,14 +356,7 @@ export default function Account({ initialTab = "overview" }: AccountProps) {
                 href="/colecao"
               />
             )}
-            {activeTab === "addresses" && (
-              <EmptyState
-                title="Nenhum endereço cadastrado."
-                description="Os endereços utilizados em seus próximos pedidos serão exibidos aqui."
-                action="Voltar para a loja"
-                href="/"
-              />
-            )}
+            {activeTab === "addresses" && <MyData orders={orders} />}
           </S.Content>
         </S.AccountPage>
       }

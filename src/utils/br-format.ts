@@ -15,6 +15,13 @@ export function formatCpf(value: string): string {
     .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
 }
 
+// Para exibir sem expor o CPF inteiro: "52998224725" → "***.982.247-**"
+export function maskCpf(value: string): string {
+  const digits = onlyDigits(value);
+  if (digits.length !== 11) return "***";
+  return `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`;
+}
+
 // "11987654321" → "(11) 98765-4321" · "1133334444" → "(11) 3333-4444"
 export function formatPhone(value: string): string {
   const digits = onlyDigits(value).slice(0, 11);

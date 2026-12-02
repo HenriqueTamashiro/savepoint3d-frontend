@@ -87,8 +87,43 @@ export const StyleScope = styled.div`
 .account__orderItems > div > strong { font-size: 12px; }
 .account__orderCard > footer { padding: 12px 20px; border-top: 1px solid #d2d2cc; color: #666; font-size: 10px; text-align: right; }
 .account__payNow { display: inline-block; padding: 10px 14px; background: #111; color: #b6ff1a; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.account__myData { padding: 38px 46px; display: grid; gap: 22px; }
+.account__myData > header span, .account__dataGrid h3, .account__dataInfo h3 { color: #777771; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.account__myData > header h2 { margin: 8px 0 6px; font-size: clamp(28px, 4vw, 48px); line-height: .95; text-transform: uppercase; }
+.account__myData > header p { margin: 0; color: #74746e; font-size: 13px; }
+.account__dataGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: #d6d6d0; border: 1px solid #d6d6d0; }
+.account__dataGrid section { padding: 24px; background: #f8f8f5; }
+.account__dataGrid h3 { margin: 0 0 14px; }
+.account__dataGrid dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; font-size: 13px; }
+.account__dataGrid dt { color: #85857f; font-size: 10px; font-weight: 700; text-transform: uppercase; align-self: center; }
+.account__dataGrid dd { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.account__dataGrid dd button { padding: 4px 8px; border: 1px solid #111; background: transparent; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.account__dataGrid address { font-size: 13px; font-style: normal; line-height: 1.7; }
+.account__dataGrid > .account__dataActions { grid-column: 1 / -1; padding: 16px 24px; background: #f8f8f5; }
+.account__dataActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account__dataActions button { padding: 11px 14px; border: 1px solid #111; background: transparent; color: #111; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.account__dataActions button:first-child { background: #111; color: #b6ff1a; }
+.account__dataActions button:disabled { opacity: .5; cursor: wait; }
+.account__dataEdit { padding: 24px; border: 1px solid #d4d4ce; background: #f8f8f5; }
+.account__dataEdit .checkout__form { margin-top: 0; gap: 28px; }
+.account__dataEdit .checkout__form > p { margin: 0; color: #74746e; font-size: 12px; line-height: 1.6; }
+.account__dataEmpty { padding: 24px; border: 1px dashed #c9c9c3; display: grid; gap: 14px; justify-items: start; }
+.account__dataEmpty p { margin: 0; color: #55554f; font-size: 13px; line-height: 1.6; }
+.account__dataCards { padding: 24px; border: 1px solid #d4d4ce; display: grid; gap: 14px; }
+.account__dataCards h3 { margin: 0; color: #777771; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.account__dataCards > p { margin: 0; color: #55554f; font-size: 12px; line-height: 1.6; }
+.account__dataCards ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.account__dataCards li { padding: 12px 16px; border: 1px solid #d2d2cc; background: #f8f8f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; }
+.account__dataCards li > span { display: flex; align-items: center; gap: 10px; }
+.account__dataCards li small { color: #c0392b; font-size: 10px; text-transform: uppercase; }
+.account__dataCards li > button { padding: 8px 12px; border: 1px solid #111; background: transparent; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.account__dataInfo { padding: 24px; border: 1px solid #d4d4ce; }
+.account__dataInfo h3 { margin: 0 0 12px; }
+.account__dataInfo ul { margin: 0 0 18px; padding-left: 18px; display: grid; gap: 8px; color: #55554f; font-size: 12px; line-height: 1.6; }
+.account__dataInfo a { color: #111; text-decoration: underline; }
+.account__dataInfo > button { padding: 12px 16px; border: 0; background: #111; color: #b6ff1a; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 @media (max-width: 820px) { .account__accountPage, .account__accountPage.account__menuCollapsed { grid-template-columns: 1fr; } .account__sidebar, .account__menuCollapsed .account__sidebar { min-height: auto; padding: 22px; } .account__menuCollapsed .account__sidebarHeader { justify-content: space-between; } .account__menuCollapsed .account__brand { display: initial; } .account__menuCollapsed .account__profile { display: none; } .account__menuCollapsed .account__navigation { display: none; } .account__profile { margin-top: 36px; } .account__navigation { grid-template-columns: repeat(2, 1fr); } .account__sidebarFooter { margin-top: 28px; } .account__overview { padding: 24px; } }
-@media (max-width: 560px) { .account__header { padding: 0 20px; } .account__overview, .account__ordersPanel { padding: 14px; } .account__welcome { min-height: 420px; padding: 28px 22px; } .account__welcome div { flex-direction: column; align-items: flex-start; } .account__summary { grid-template-columns: 1fr; } .account__discovery { align-items: flex-start; flex-direction: column; } .account__emptyState { padding: 28px; } .account__orderCard > header { grid-template-columns: 1fr 1fr; } .account__orderStatus { justify-self: start; } }
+@media (max-width: 560px) { .account__header { padding: 0 20px; } .account__overview, .account__ordersPanel, .account__myData { padding: 14px; } .account__dataGrid { grid-template-columns: 1fr; } .account__dataEdit, .account__dataCards { padding: 16px; } .account__welcome { min-height: 420px; padding: 28px 22px; } .account__welcome div { flex-direction: column; align-items: flex-start; } .account__summary { grid-template-columns: 1fr; } .account__discovery { align-items: flex-start; flex-direction: column; } .account__emptyState { padding: 28px; } .account__orderCard > header { grid-template-columns: 1fr 1fr; } .account__orderStatus { justify-self: start; } }
 
 `;
 
@@ -96,6 +131,12 @@ export const Avatar = styled.div.attrs({ className: "account__avatar" })``;
 export const Brand = styled(Link).attrs({ className: "account__brand" })``;
 export const CollapseButton = styled.button.attrs({ className: "account__collapseButton" })``;
 export const Content = styled.section.attrs({ className: "account__content" })``;
+export const DataGrid = styled.div.attrs({ className: "account__dataGrid" })``;
+export const DataInfo = styled.section.attrs({ className: "account__dataInfo" })``;
+export const DataActions = styled.div.attrs({ className: "account__dataActions" })``;
+export const DataCards = styled.section.attrs({ className: "account__dataCards" })``;
+export const DataEdit = styled.div.attrs({ className: "account__dataEdit" })``;
+export const DataEmpty = styled.div.attrs({ className: "account__dataEmpty" })``;
 export const Discovery = styled.section.attrs({ className: "account__discovery" })``;
 export const EmptyState = styled.div.attrs({ className: "account__emptyState" })``;
 export const Header = styled.header.attrs({ className: "account__header" })``;
@@ -122,6 +163,7 @@ export const AccountPage = styled.main.attrs<{ $collapsed: boolean }>(({ $collap
   className: `account__accountPage${$collapsed ? " account__menuCollapsed" : ""}`,
 }))``;
 
+export const MyData = styled.section.attrs({ className: "account__myData" })``;
 export const NavigationButton = styled.button.attrs<{ $active: boolean }>(({ $active }) => ({
   className: $active ? "account__activeTab" : undefined,
 }))``;

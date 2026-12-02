@@ -49,6 +49,14 @@ export const StyleScope = styled.div`
 .checkout__field input:focus-visible, .checkout__field select:focus-visible { outline: 2px solid #83c900; outline-offset: 1px; border-color: #111; }
 .checkout__field [aria-invalid="true"] { border-color: #c0392b; }
 .checkout__field small { color: #c0392b; font-size: 11px; }
+.checkout__saved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; padding: 24px; border: 1px solid #c9c9c3; background: #fff; }
+.checkout__saved > span { grid-column: 1 / -1; color: #75756f; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.checkout__saved b { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 900; text-transform: uppercase; }
+.checkout__saved p { margin: 0; color: #3a3a36; font-size: 13px; line-height: 1.6; }
+.checkout__saved footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+.checkout__saved footer button { padding: 11px 14px; border: 1px solid #111; background: transparent; color: #111; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.checkout__saved footer button:first-child { background: #111; color: #b6ff1a; }
+@media (max-width: 560px) { .checkout__saved { grid-template-columns: 1fr; padding: 18px; } }
 .checkout__privacy { margin: 0; max-width: 720px; color: #6b6b65; font-size: 11px; line-height: 1.6; }
 .checkout__privacy a { color: #111; text-decoration: underline; }
 .checkout__cepHint { grid-column: span 2; align-self: end; min-height: 46px; display: flex; align-items: center; color: #75756f; font-size: 11px; }
@@ -72,3 +80,4 @@ export const BuyerForm = styled.form.attrs({ className: "checkout__form" })``;
 export const Field = styled.label.attrs({ className: "checkout__field" })``;
 export const CepHint = styled.p.attrs({ className: "checkout__cepHint" })``;
 export const Privacy = styled.p.attrs({ className: "checkout__privacy" })``;
+export const SavedBuyer = styled.div.attrs({ className: "checkout__saved" })``;

@@ -31,6 +31,14 @@ export const StyleScope = styled.div`
 .payment__card .checkout__field:nth-child(-n + 2) { grid-column: 1 / -1; }
 .payment__card .checkout__field:nth-child(5) { grid-column: span 2; }
 .payment__card .payment__primary { grid-column: 1 / -1; }
+.payment__savedCards { margin: 0 0 22px; display: grid; gap: 8px; }
+.payment__savedCards label { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #c9c9c3; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+.payment__savedCards label:has(input:checked) { border-color: #111; box-shadow: inset 3px 0 0 #83c900; }
+.payment__savedCards label[data-disabled] { color: #999; cursor: not-allowed; }
+.payment__savedCards small { margin-left: auto; color: #c0392b; font-size: 10px; text-transform: uppercase; }
+.payment__savedCards input, .payment__saveCard input { accent-color: #111; }
+.payment__saveCard { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; color: #55554f; font-size: 11px; line-height: 1.5; cursor: pointer; }
+.payment__saveCard input { margin-top: 2px; }
 .payment__note { grid-column: 1 / -1; margin: 0; color: #75756f; font-size: 11px; line-height: 1.5; }
 
 .payment__done { margin-top: 40px; padding: 40px; background: #111; color: #fff; display: grid; gap: 14px; justify-items: start; }
@@ -63,5 +71,7 @@ export const PixInfo = styled.div.attrs({ className: "payment__pixInfo" })``;
 export const Waiting = styled.p.attrs({ className: "payment__waiting" })``;
 export const CardForm = styled.form.attrs({ className: "payment__card" })``;
 export const Note = styled.p.attrs({ className: "payment__note" })``;
+export const SavedCards = styled.div.attrs({ className: "payment__savedCards" })``;
+export const SaveCard = styled.label.attrs({ className: "payment__saveCard" })``;
 export const Done = styled.div.attrs({ className: "payment__done" })``;
 export const Address = styled.address.attrs({ className: "payment__address" })``;

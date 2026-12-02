@@ -42,3 +42,40 @@ export function isValidExpiry(value: string, now = new Date()): boolean {
   // new Date(ano, mês, 1) com mês 1-based = primeiro dia do mês SEGUINTE
   return new Date(year, month, 1) > now;
 }
+
+// Cartão salvo vale até o fim do mês impresso: 12/2028 vence em 01/01/2029.
+export function isCardExpired(
+  card: { expMonth: number; expYear: number },
+  now = new Date(),
+): boolean {
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  return (
+    card.expYear < year || (card.expYear === year && card.expMonth < month)
+  );
+}
+
+const BRAND_LABELS: Record<string, string> = {
+  visa: "Visa",
+  master: "Mastercard",
+  amex: "American Express",
+  elo: "Elo",
+  hipercard: "Hipercard",
+};
+
+// "master" → "Mastercard"; bandeira desconhecida → "Cartão"
+export function cardBrandLabel(brand: string): string {
+  return BRAND_LABELS[brand] ?? "Cartão";
+}
+
+// { brand: "visa", lastDigits: "4242", expMonth: 3, expYear: 2028 } → "Visa •••• 4242 · 03/28"
+export function describeCard(card: {
+  brand: string;
+  lastDigits: string;
+  expMonth: number;
+  expYear: number;
+}): string {
+  const month = String(card.expMonth).padStart(2, "0");
+  const year = String(card.expYear).slice(-2);
+  return `${cardBrandLabel(card.brand)} •••• ${card.lastDigits} · ${month}/${year}`;
+}

@@ -1,5 +1,9 @@
 import { CartLine } from "../types/product";
-import { Order, OrderCustomerInput, ShippingAddressInput } from "../types/order";
+import {
+  Order,
+  OrderCustomerInput,
+  ShippingAddressInput,
+} from "../types/order";
 import { Payment } from "../types/payment";
 import { authenticatedFetch } from "./auth";
 

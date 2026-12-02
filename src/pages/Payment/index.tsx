@@ -4,8 +4,9 @@ import { CardData } from "../../services/card-tokenizer";
 import * as C from "../../style/pages/Checkout.styles";
 import * as S from "../../style/pages/Payment.styles";
 import { formatCep } from "../../utils/br-format";
+import { describeCard, isCardExpired } from "../../utils/card-format";
 import { usePayment } from "./handler";
-import { MAX_INSTALLMENTS, METHOD_LABELS } from "./interface";
+import { MAX_INSTALLMENTS, METHOD_LABELS, NEW_CARD } from "./interface";
 
 const CARD_FIELDS: {
   name: keyof CardData;
@@ -14,10 +15,32 @@ const CARD_FIELDS: {
   inputMode?: "numeric";
   placeholder?: string;
 }[] = [
-  { name: "number", label: "Número do cartão", autoComplete: "cc-number", inputMode: "numeric", placeholder: "0000 0000 0000 0000" },
-  { name: "holderName", label: "Nome impresso no cartão", autoComplete: "cc-name" },
-  { name: "expiry", label: "Validade", autoComplete: "cc-exp", inputMode: "numeric", placeholder: "MM/AA" },
-  { name: "cvv", label: "CVV", autoComplete: "cc-csc", inputMode: "numeric", placeholder: "123" },
+  {
+    name: "number",
+    label: "Número do cartão",
+    autoComplete: "cc-number",
+    inputMode: "numeric",
+    placeholder: "0000 0000 0000 0000",
+  },
+  {
+    name: "holderName",
+    label: "Nome impresso no cartão",
+    autoComplete: "cc-name",
+  },
+  {
+    name: "expiry",
+    label: "Validade",
+    autoComplete: "cc-exp",
+    inputMode: "numeric",
+    placeholder: "MM/AA",
+  },
+  {
+    name: "cvv",
+    label: "CVV",
+    autoComplete: "cc-csc",
+    inputMode: "numeric",
+    placeholder: "123",
+  },
 ];
 
 export default function Payment() {
@@ -43,6 +66,11 @@ export default function Payment() {
     setCardField,
     setInstallments,
     payWithCard,
+    savedCards,
+    selectedCard,
+    setSelectedCard,
+    saveCard,
+    setSaveCard,
   } = usePayment(orderId);
 
   const total = order?.total ?? 0;
@@ -114,11 +142,17 @@ export default function Payment() {
                         <>
                           <p>
                             Gere o código e pague pelo app do seu banco. A
-                            confirmação chega em segundos e esta página
-                            atualiza sozinha.
+                            confirmação chega em segundos e esta página atualiza
+                            sozinha.
                           </p>
-                          <S.Primary type="button" disabled={submitting} onClick={generatePix}>
-                            {submitting ? "Gerando…" : `Gerar Pix de ${formatPrice(total)}`}
+                          <S.Primary
+                            type="button"
+                            disabled={submitting}
+                            onClick={generatePix}
+                          >
+                            {submitting
+                              ? "Gerando…"
+                              : `Gerar Pix de ${formatPrice(total)}`}
                           </S.Primary>
                         </>
                       ) : (
@@ -135,7 +169,11 @@ export default function Payment() {
                           </S.Qr>
                           <S.PixInfo>
                             <label htmlFor="pix-code">Pix copia e cola</label>
-                            <textarea id="pix-code" readOnly value={pendingPix.pixCopyPaste ?? ""} />
+                            <textarea
+                              id="pix-code"
+                              readOnly
+                              value={pendingPix.pixCopyPaste ?? ""}
+                            />
                             <S.Primary type="button" onClick={copyPix}>
                               {copied ? "Copiado!" : "Copiar código"}
                             </S.Primary>
@@ -155,44 +193,112 @@ export default function Payment() {
 
                   {method === "CARD" && (
                     <S.Panel>
-                      <S.CardForm onSubmit={payWithCard} noValidate>
-                        {CARD_FIELDS.map((field) => (
-                          <C.Field key={field.name}>
-                            <span>{field.label}</span>
+                      {savedCards.length > 0 && (
+                        <S.SavedCards
+                          role="radiogroup"
+                          aria-label="Cartões salvos"
+                        >
+                          {savedCards.map((saved) => {
+                            const expired = isCardExpired(saved);
+                            return (
+                              <label
+                                key={saved.id}
+                                data-disabled={expired || undefined}
+                              >
+                                <input
+                                  type="radio"
+                                  name="saved-card"
+                                  value={saved.id}
+                                  checked={selectedCard === saved.id}
+                                  disabled={expired}
+                                  onChange={() => setSelectedCard(saved.id)}
+                                />
+                                {describeCard(saved)}
+                                {expired && <small>Vencido</small>}
+                              </label>
+                            );
+                          })}
+                          <label>
                             <input
-                              name={field.name}
-                              value={card[field.name]}
-                              onChange={(event) => setCardField(field.name, event.target.value)}
-                              autoComplete={field.autoComplete}
-                              inputMode={field.inputMode}
-                              placeholder={field.placeholder}
-                              aria-invalid={cardErrors[field.name] ? true : undefined}
+                              type="radio"
+                              name="saved-card"
+                              value={NEW_CARD}
+                              checked={selectedCard === NEW_CARD}
+                              onChange={() => setSelectedCard(NEW_CARD)}
                             />
-                            {cardErrors[field.name] && <small>{cardErrors[field.name]}</small>}
-                          </C.Field>
-                        ))}
+                            Usar outro cartão
+                          </label>
+                        </S.SavedCards>
+                      )}
+                      <S.CardForm onSubmit={payWithCard} noValidate>
+                        {selectedCard === NEW_CARD &&
+                          CARD_FIELDS.map((field) => (
+                            <C.Field key={field.name}>
+                              <span>{field.label}</span>
+                              <input
+                                name={field.name}
+                                value={card[field.name]}
+                                onChange={(event) =>
+                                  setCardField(field.name, event.target.value)
+                                }
+                                autoComplete={field.autoComplete}
+                                inputMode={field.inputMode}
+                                placeholder={field.placeholder}
+                                aria-invalid={
+                                  cardErrors[field.name] ? true : undefined
+                                }
+                              />
+                              {cardErrors[field.name] && (
+                                <small>{cardErrors[field.name]}</small>
+                              )}
+                            </C.Field>
+                          ))}
                         <C.Field>
                           <span>Parcelas</span>
                           <select
                             value={installments}
-                            onChange={(event) => setInstallments(Number(event.target.value))}
+                            onChange={(event) =>
+                              setInstallments(Number(event.target.value))
+                            }
                           >
-                            {Array.from({ length: MAX_INSTALLMENTS }, (_, index) => index + 1).map(
-                              (count) => (
-                                <option key={count} value={count}>
-                                  {count}x de {formatPrice(total / count)} sem juros
-                                </option>
-                              ),
-                            )}
+                            {Array.from(
+                              { length: MAX_INSTALLMENTS },
+                              (_, index) => index + 1,
+                            ).map((count) => (
+                              <option key={count} value={count}>
+                                {count}x de {formatPrice(total / count)} sem
+                                juros
+                              </option>
+                            ))}
                           </select>
                         </C.Field>
+                        {selectedCard === NEW_CARD && (
+                          <S.SaveCard>
+                            <input
+                              type="checkbox"
+                              checked={saveCard}
+                              onChange={(event) =>
+                                setSaveCard(event.target.checked)
+                              }
+                            />
+                            <span>
+                              Salvar este cartão para as próximas compras.
+                              Guardamos só a bandeira, os 4 últimos dígitos e a
+                              validade; o cartão fica com o gateway de
+                              pagamento. Você pode remover quando quiser em
+                              Minha conta → Meus dados.
+                            </span>
+                          </S.SaveCard>
+                        )}
                         <S.Primary type="submit" disabled={submitting}>
-                          {submitting ? "Processando…" : `Pagar ${formatPrice(total)}`}
+                          {submitting
+                            ? "Processando…"
+                            : `Pagar ${formatPrice(total)}`}
                         </S.Primary>
                         <S.Note>
                           🔒 Os dados do cartão são convertidos em um código
-                          (token) pelo gateway de pagamento e não ficam
-                          armazenados na Save Point3D.
+                          (token) pelo gateway de pagamento. O número completo e
+                          o CVV nunca ficam armazenados na Save Point3D.
                         </S.Note>
                       </S.CardForm>
                     </S.Panel>
@@ -224,9 +330,12 @@ export default function Payment() {
                 <S.Address>
                   <b>Entrega</b>
                   {order.shippingStreet}, {order.shippingNumber}
-                  {order.shippingComplement ? ` — ${order.shippingComplement}` : ""}
+                  {order.shippingComplement
+                    ? ` — ${order.shippingComplement}`
+                    : ""}
                   <br />
-                  {order.shippingDistrict} · {order.shippingCity}/{order.shippingState}
+                  {order.shippingDistrict} · {order.shippingCity}/
+                  {order.shippingState}
                   <br />
                   CEP {formatCep(order.shippingZip ?? "")}
                 </S.Address>
