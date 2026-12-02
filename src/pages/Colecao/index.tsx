@@ -24,7 +24,6 @@ export function DioramaSection({ projects = [] }: DioramaSectionProps) {
       />
       <S.DioramaOverlay />
       <S.DioramaContent>
-        <S.SectionNumber>08 —</S.SectionNumber>
         <h2>{project?.title ?? "Uma cena inteira na sua estante."}</h2>
         <p>
           {project?.content ??

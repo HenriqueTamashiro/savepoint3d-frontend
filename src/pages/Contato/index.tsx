@@ -7,7 +7,6 @@ export default function Contato() {
   return (<S.StyleScope>{(
     <S.Section>
       <S.Header>
-        <S.SectionNumber>11 —</S.SectionNumber>
         <h2>Não encontrou o<br />personagem que procura?</h2>
         <p>Envie sua referência e desenvolvemos uma peça exclusiva para sua coleção.</p>
       </S.Header>

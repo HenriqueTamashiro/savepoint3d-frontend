@@ -39,7 +39,7 @@ export const StyleScope = styled.div`
   }
 
   .header h2 {
-    margin: 8px 0 0;
+    margin: 0;
     font-size: clamp(36px, 5vw, 64px);
     font-weight: 900;
     letter-spacing: -0.02em;

@@ -21,8 +21,8 @@ export const Content = styled.div`
   justify-self: end;
 
   h2 {
-    margin: 16px 0 24px;
-    font-size: clamp(32px, 4.6vw, 56px);
+    margin: 0 0 clamp(12px, 2.4svh, 24px);
+    font-size: clamp(32px, min(4.6vw, 6.2svh), 56px);
     font-weight: 900;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -32,7 +32,7 @@ export const Content = styled.div`
 
   p {
     max-width: 520px;
-    margin: 0 0 32px;
+    margin: 0 0 clamp(16px, 3svh, 32px);
     color: #b8b8b4;
     font-size: 16px;
     line-height: 1.7;
@@ -70,15 +70,16 @@ export const CtaButton = styled.a`
 export const Steps = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-top: 48px;
+  /* Espaços proporcionais à altura da tela, para a lista caber em telas baixas */
+  gap: clamp(8px, 1.8svh, 18px);
+  margin-top: clamp(20px, 4svh, 48px);
 `;
 
 export const Step = styled.div`
   display: flex;
   align-items: baseline;
   gap: 16px;
-  padding-top: 14px;
+  padding-top: clamp(8px, 1.4svh, 14px);
   border-top: 1px solid #2a2a28;
 `;
 
@@ -91,7 +92,12 @@ export const StepNumber = styled.span`
 
 export const ImageWrap = styled.div`
   width: 100%;
-  height: clamp(480px, 52vw, 760px);
+  /* Limitada também pela altura da tela (menos header e respiros), para a seção
+     caber inteira quando aberta pelo link #personalizados */
+  height: min(
+    clamp(480px, 52vw, 760px),
+    max(320px, calc(100svh - var(--header-height) - 12svh))
+  );
   overflow: hidden;
   background: ${({ theme }) => theme.colors.inkSoft};
 

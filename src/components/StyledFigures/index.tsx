@@ -6,7 +6,6 @@ import {
   FigureImage,
   ImageWrap,
   Section,
-  SectionNumber,
   Title,
 } from "./styles";
 
@@ -45,7 +44,6 @@ export default function StyledFigures({ figures = [] }: StyledFiguresProps) {
           </ImageWrap>
 
           <Content>
-            <SectionNumber>06 —</SectionNumber>
             <Title>{item.title}</Title>
             <Description>{item.content}</Description>
             <CtaButton href="#experiencia">Criar minha figura</CtaButton>

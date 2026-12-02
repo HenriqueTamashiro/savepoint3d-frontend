@@ -58,7 +58,7 @@ export const SectionNumber = styled.span`
 `;
 
 export const Title = styled.h2`
-  margin: 16px 0 24px;
+  margin: 0 0 24px;
   font-size: clamp(30px, 4.2vw, 52px);
   font-weight: 900;
   letter-spacing: -0.02em;

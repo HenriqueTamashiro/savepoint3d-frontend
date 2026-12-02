@@ -34,9 +34,7 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function normalizeAdminProduct(
-  product: ApiAdminProduct,
-): AdminProduct {
+function normalizeAdminProduct(product: ApiAdminProduct): AdminProduct {
   return { ...product, ...normalizeProduct(product) };
 }
 
@@ -48,13 +46,10 @@ export async function fetchAdminProducts(): Promise<AdminProduct[]> {
 export async function createAdminProduct(
   input: AdminProductInput,
 ): Promise<AdminProduct> {
-  const product = await adminRequest<ApiAdminProduct>(
-    "/api/admin/products",
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    },
-  );
+  const product = await adminRequest<ApiAdminProduct>("/api/admin/products", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
   return normalizeAdminProduct(product);
 }
 

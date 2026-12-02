@@ -12,7 +12,6 @@ export default function Processo({ projects = [] }: ProcessoProps) {
   return (
     <S.Section>
       <S.Content>
-        <S.SectionNumber>09 —</S.SectionNumber>
         <h2>{project?.title ?? "Do arquivo digital até a sua estante."}</h2>
         <S.Steps>
           {PROCESS_STEPS.map((s) => (

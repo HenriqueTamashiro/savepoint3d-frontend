@@ -11,7 +11,6 @@ export default function Personalizados({ article = [] }: CustomProps) {
   return (
     <S.Section>
       <S.Content>
-        <S.SectionNumber>05 —</S.SectionNumber>
 
         <h2>{item?.title ?? "Sua ideia. Seu personagem. Sua peça."}</h2>
         <p>

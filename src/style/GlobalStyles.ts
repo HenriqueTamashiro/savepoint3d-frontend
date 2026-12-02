@@ -21,8 +21,21 @@ export const GlobalStyles = createGlobalStyle`
     box-sizing: border-box;
   }
 
+  /* Altura real do header (min-height 96px + 1px de borda; 84px + 1px quando ele
+     fica fixo, abaixo de 1099px). Usada pelas âncoras e pelas seções de tela cheia. */
+  :root {
+    --header-height: 97px;
+  }
+  @media (max-width: 1099px) {
+    :root {
+      --header-height: 85px;
+    }
+  }
+
   html {
     scroll-behavior: smooth;
+    /* Ao seguir um link #ancora, a seção para logo abaixo do header, e não atrás dele */
+    scroll-padding-top: var(--header-height);
   }
 
   html, body, #root {

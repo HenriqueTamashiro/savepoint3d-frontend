@@ -3,9 +3,43 @@ import styled from "styled-components";
 export const StyleScope = styled.div`
   display: contents;
 
+  /* Tela cheia: hero e seções-alvo de âncora ocupam no mínimo a área visível
+     abaixo do header. min-height (e não height): se o conteúdo for maior, a seção
+     cresce em vez de cortar. vh primeiro como fallback para navegadores antigos. */
+  .home__hero,
+  .home__destaques,
+  .home__categorias,
+  .home__anchorWrapper {
+    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100svh - var(--header-height));
+  }
+
+  .home__destaques,
+  .home__categorias,
+  .home__anchorWrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* As seções dentro dos wrappers esticam para o fundo cobrir a tela inteira */
+  .home__anchorWrapper > section,
+  .home__anchorWrapper > * > section {
+    flex: 1 0 auto;
+    width: 100%;
+    /* Respiro vertical proporcional à altura da tela: grande em telas altas,
+       encolhe em telas baixas para o conteúdo caber inteiro */
+    padding-top: clamp(32px, 6svh, 96px);
+    padding-bottom: clamp(32px, 6svh, 96px);
+  }
+  .home__anchorWrapper .contato__section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
   .home__hero {
     background: var(--color-ink);
-    min-height: 92vh;
     position: relative;
     overflow: hidden;
     display: flex;
@@ -36,8 +70,8 @@ export const StyleScope = styled.div`
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 140px 56px 80px;
-    gap: 28px;
+    padding: clamp(32px, 8svh, 140px) 56px clamp(32px, 6svh, 80px);
+    gap: clamp(16px, 3svh, 28px);
     color: #f2f2f0;
     position: relative;
     z-index: 2;
@@ -51,7 +85,8 @@ export const StyleScope = styled.div`
   }
   .home__heroContent h1 {
     margin: 0;
-    font-size: clamp(48px, 7vw, 104px);
+    /* min(): limitado pela largura e pela altura, para o hero caber na tela */
+    font-size: clamp(40px, min(7vw, 10svh), 104px);
     font-weight: 900;
     line-height: 0.94;
     letter-spacing: -0.03em;
@@ -102,7 +137,7 @@ export const StyleScope = styled.div`
   }
 
   .home__destaques {
-    padding: 120px 56px;
+    padding: clamp(16px, 3svh, 48px) 56px clamp(24px, 4svh, 64px);
     max-width: 1600px;
     margin: 0 auto;
   }
@@ -112,7 +147,7 @@ export const StyleScope = styled.div`
     align-items: flex-end;
     gap: 24px;
     flex-wrap: wrap;
-    margin-bottom: 64px;
+    margin-bottom: clamp(16px, 2.5svh, 40px);
   }
   .home__sectionNumber {
     font-size: 13px;
@@ -121,8 +156,8 @@ export const StyleScope = styled.div`
     letter-spacing: 0.04em;
   }
   .home__sectionHeader h2 {
-    margin: 8px 0 0;
-    font-size: clamp(36px, 5vw, 64px);
+    margin: 0;
+    font-size: clamp(32px, min(5vw, 6.5svh), 64px);
     font-weight: 900;
     letter-spacing: -0.02em;
     text-transform: uppercase;
@@ -137,6 +172,38 @@ export const StyleScope = styled.div`
   }
   .home__destaquesCarousel {
     position: relative;
+  }
+
+  /* Desktop: "Destaques" (link Loja) cabe exatamente na tela. A seção ganha altura
+     fixa e a imagem do card ocupa só o espaço que sobra, recortada com object-fit.
+     Fora do desktop (ou em telas muito baixas) o card mantém a proporção original. */
+  @media (min-width: 801px) and (min-height: 600px) {
+    .home__destaques {
+      height: calc(100vh - var(--header-height));
+      height: calc(100svh - var(--header-height));
+    }
+    .home__destaquesCarousel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    .home__destaquesGrid {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .home__destaquesGrid .card {
+      height: 100%;
+    }
+    .home__destaquesGrid .imageWrap {
+      flex: 1 1 0;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+    /* O recorte privilegia a parte de cima da foto, onde ficam rosto e cabeça */
+    .home__destaquesGrid .image {
+      object-position: center 15%;
+    }
   }
 
   .home__destaquesGrid {
@@ -217,12 +284,12 @@ export const StyleScope = styled.div`
   }
 
   .home__categorias {
-    padding: 0 56px 120px;
+    padding: clamp(32px, 6svh, 96px) 56px;
     max-width: 1600px;
     margin: 0 auto;
   }
   .home__categorias h2 {
-    margin: 0 0 56px;
+    margin: 0 0 clamp(24px, 4svh, 56px);
     font-size: clamp(36px, 5vw, 64px);
     font-weight: 900;
     letter-spacing: -0.02em;
@@ -318,6 +385,9 @@ export const DestaquesGrid = styled.div.attrs({
   className: "home__destaquesGrid",
 })``;
 export const Hero = styled.section.attrs({ className: "home__hero" })``;
+export const AnchorWrapper = styled.div.attrs({
+  className: "home__anchorWrapper",
+})``;
 export const HeroActions = styled.div.attrs({
   className: "home__heroActions",
 })``;

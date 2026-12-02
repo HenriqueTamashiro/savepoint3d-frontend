@@ -98,7 +98,6 @@ function Preview({ post, section }: { post: Post; section: EditableSection }) {
         <img src={imageUrl} alt="" />
         <S.PreviewShade />
         <S.OverlayCopy>
-          <span>08 —</span>
           <h2>{post.title}</h2>
           <p>{post.content}</p>
           <button type="button">Explorar dioramas</button>
@@ -112,14 +111,6 @@ function Preview({ post, section }: { post: Post; section: EditableSection }) {
         <img src={imageUrl} alt="" />
       </S.SplitImage>
       <S.SplitCopy>
-        <span>
-          {section.key === "processo"
-            ? "09"
-            : section.key === "figuras"
-              ? "06"
-              : "05"}{" "}
-          —
-        </span>
         <h2>{post.title}</h2>
         <p>{post.content}</p>
         {section.key !== "processo" && (

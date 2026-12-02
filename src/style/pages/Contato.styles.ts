@@ -6,7 +6,7 @@ export const StyleScope = styled.div`
 .contato__section { padding: 120px 56px; max-width: 1200px; margin: 0 auto; }
 .contato__header { margin-bottom: 48px; }
 .contato__sectionNumber { font-size: 13px; color: var(--color-muted); font-weight: 600; letter-spacing: 0.04em; }
-.contato__header h2 { margin: 8px 0 0; font-size: clamp(30px, 4.4vw, 54px); font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; line-height: 1; }
+.contato__header h2 { margin: 0; font-size: clamp(30px, 4.4vw, 54px); font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; line-height: 1; }
 .contato__header p { margin: 20px 0 0; font-size: 16px; color: var(--color-muted); max-width: 520px; }
 .contato__form { display: flex; flex-wrap: wrap; gap: 44px; }
 .contato__fields { flex: 1 1 380px; min-width: 280px; display: flex; flex-direction: column; gap: 22px; }

@@ -1,158 +1,39 @@
 import ProductGalleryEditor from "../../components/ProductGalleryEditor";
-import { SubmitEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPrice } from "../../components/ProductCard/handler";
 import {
-  createAdminProduct,
   deleteAdminUser,
   fetchAdminOrders,
-  fetchAdminProducts,
   fetchAdminUsers,
-  removeAdminProduct,
   updateAdminOrder,
-  updateAdminProduct,
   updateAdminUser,
 } from "../../services/admin";
-import { uploadPostImage } from "../../services/api";
-import {
-  AdminOrder,
-  AdminProduct,
-  AdminRole,
-  AdminUser,
-} from "../../types/admin";
+import { AdminOrder, AdminRole, AdminUser } from "../../types/admin";
 import { OrderStatus } from "../../types/order";
 import { ItemLocation } from "../../types/product";
 import * as S from "../../style/pages/Dashboard.styles";
 
-import {
-  EMPTY_PRODUCT,
-  ORDER_LABELS,
-  ProductForm,
-  UserRowProps,
-} from "./interface";
+import { ORDER_LABELS, UserRowProps } from "./interface";
 
-import { panelError } from "./handler";
+import { panelError, useProductsAdmin } from "./handler";
 
 export function ProductsAdmin() {
-  const [products, setProducts] = useState<AdminProduct[]>([]);
-  const [form, setForm] = useState<ProductForm>(EMPTY_PRODUCT);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    fetchAdminProducts()
-      .then(setProducts)
-      .catch((reason) => setMessage(panelError(reason)))
-      .finally(() => setLoading(false));
-  }, []);
-
-  function setField<K extends keyof ProductForm>(
-    field: K,
-    value: ProductForm[K],
-  ) {
-    setForm((current) => ({ ...current, [field]: value }));
-  }
-
-  function edit(product: AdminProduct) {
-    setEditingId(product.id);
-    setForm({
-      category: product.category,
-      categoryLabel: product.categoryLabel,
-      name: product.name,
-      scale: product.scale,
-      material: product.material,
-      price: String(product.price),
-      tag: product.tag,
-      stock: product.stock === null ? "" : String(product.stock),
-      galleryImages: product.galleryImages.map(({ imageUrl, alt }) => ({
-        imageUrl,
-        alt,
-      })),
-      imageUrl: product.imageUrl,
-      alt: product.alt,
-      location: product.location ?? "",
-      active: product.active,
-    });
-    setMessage("");
-  }
-
-  function reset() {
-    setEditingId(null);
-    setForm(EMPTY_PRODUCT);
-    setMessage("");
-  }
-
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setMessage("");
-    const input = {
-      category: form.category,
-      categoryLabel: form.categoryLabel,
-      name: form.name,
-      scale: form.scale || undefined,
-      material: form.material || undefined,
-      price: form.price,
-      tag: form.tag || undefined,
-      stock: form.stock === "" ? null : Number(form.stock),
-      galleryImages: form.galleryImages,
-      imageUrl: form.imageUrl || undefined,
-      alt: form.alt || undefined,
-      location: form.location || undefined,
-      ...(editingId ? { active: form.active } : {}),
-    };
-
-    try {
-      if (editingId) {
-        const updated = await updateAdminProduct(editingId, input);
-        setProducts((current) =>
-          current.map((product) =>
-            product.id === editingId ? { ...product, ...updated } : product,
-          ),
-        );
-        setMessage("Produto atualizado.");
-      } else {
-        await createAdminProduct(input);
-        setProducts(await fetchAdminProducts());
-        setMessage("Produto incluído no catálogo.");
-        setForm(EMPTY_PRODUCT);
-      }
-    } catch (reason) {
-      setMessage(panelError(reason));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function remove(product: AdminProduct) {
-    if (!window.confirm(`Remover “${product.name}” do catálogo público?`))
-      return;
-    try {
-      await removeAdminProduct(product.id);
-      setProducts((current) =>
-        current.map((item) =>
-          item.id === product.id ? { ...item, active: false } : item,
-        ),
-      );
-      if (editingId === product.id) reset();
-    } catch (reason) {
-      setMessage(panelError(reason));
-    }
-  }
-
-  async function upload(file: File) {
-    setUploading(true);
-    try {
-      setField("imageUrl", await uploadPostImage(file));
-      setMessage("Imagem enviada e vinculada ao formulário.");
-    } catch (reason) {
-      setMessage(panelError(reason));
-    } finally {
-      setUploading(false);
-    }
-  }
+  const {
+    products,
+    form,
+    editingId,
+    loading,
+    saving,
+    uploading,
+    message,
+    activeCount,
+    setField,
+    edit,
+    reset,
+    submit,
+    remove,
+    upload,
+  } = useProductsAdmin();
 
   return (
     <S.AdminSplit>
@@ -312,9 +193,7 @@ export function ProductsAdmin() {
       <S.AdminList>
         <S.ListHeader>
           <span>Catálogo</span>
-          <strong>
-            {products.filter((product) => product.active).length} ativos
-          </strong>
+          <strong>{activeCount} ativos</strong>
         </S.ListHeader>
         {loading ? (
           <p>Carregando produtos…</p>

@@ -3,7 +3,9 @@ import styled, { css } from "styled-components";
 export const DioramaHero = styled.section`
   position: relative;
   width: 100%;
-  min-height: min(80vh, 860px);
+  /* Tela cheia abaixo do header (alvo da âncora #dioramas) */
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -17,9 +19,6 @@ export const DioramaHero = styled.section`
     object-position: center 20%;
   }
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    min-height: 680px;
-  }
 `;
 
 export const DioramaOverlay = styled.div`
@@ -37,7 +36,7 @@ export const DioramaContent = styled.div`
   color: ${({ theme }) => theme.colors.background};
 
   h2 {
-    margin: 16px 0 20px;
+    margin: 0 0 20px;
     font-size: clamp(32px, 4.6vw, 56px);
     font-weight: 900;
     letter-spacing: -0.02em;
@@ -82,10 +81,16 @@ export const Section = styled.section`
   width: 100%;
   max-width: ${({ theme }) => theme.layout.maxWidth};
   margin: 0 auto;
-  padding: 0 56px 120px;
+  padding: 0 56px clamp(32px, 6svh, 96px);
+  /* Tela cheia abaixo do header (alvo da âncora #lancamentos) */
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 
   > h2 {
-    margin: 120px 0 44px;
+    margin: clamp(32px, 6svh, 96px) 0 clamp(24px, 4svh, 44px);
     font-size: clamp(36px, 5vw, 64px);
     font-weight: 900;
     letter-spacing: -0.02em;
@@ -94,10 +99,10 @@ export const Section = styled.section`
   }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    padding: 0 24px 80px;
+    padding: 0 24px clamp(32px, 6svh, 80px);
 
     > h2 {
-      margin-top: 80px;
+      margin-top: clamp(32px, 6svh, 80px);
     }
   }
 `;

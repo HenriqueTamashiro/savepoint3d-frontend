@@ -19,7 +19,6 @@ export default function PremiumCollection({ products }: PremiumCollectionProps) 
     <section className={styles.section}>
       <div className={styles.header}>
         <div>
-          <span className={styles.sectionNumber}>07 —</span>
           <h2>
             Colecionáveis
             <br />

@@ -2,16 +2,202 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <!-- Marca que o JS está ativo: só então o loader aparece.
+         Sem JS (buscadores, leitores), a página aparece normalmente. -->
+    <script>document.documentElement.classList.add("js");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111111" />
     <meta name="description" content="Colecionáveis produzidos em impressão 3D com acabamento manual." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- O emblema do loader é a primeira coisa que a pessoa vê: baixa antes de tudo -->
+    <link rel="preload" as="image" href="/assets/img/logo-mark.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
     <title>Save Point3D</title>
+    <style>
+      /* Loader: só existe com JS (.js) e some com .is-loaded */
+      .site-loader { display: none; }
+      .js .site-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #f2f2f0;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+      }
+      .js.is-loaded .site-loader {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .js:not(.is-loaded) body { overflow: hidden; }
+
+      /* Emblema em duas camadas iguais: embaixo, cinza; em cima, colorida e
+         recortada pelo clip-path. O recorte de cima diminui conforme carrega,
+         então a cor "sobe" de baixo para cima. */
+      .site-loader__mark {
+        position: relative;
+        width: 120px;
+        aspect-ratio: 240 / 210;
+      }
+      .site-loader__mark img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .site-loader__gray {
+        filter: grayscale(1);
+        opacity: 0.3;
+      }
+      .site-loader__color {
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 0.2s linear;
+      }
+      .site-loader__percent {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #111;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .js .site-loader,
+        .site-loader__color { transition: none; }
+      }
+    </style>
   </head>
   <body>
+    <div
+      class="site-loader"
+      id="site-loader"
+      role="progressbar"
+      aria-label="Carregando Save Point3D"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="site-loader__mark">
+        <img class="site-loader__gray" src="/assets/img/logo-mark.webp" alt="" />
+        <img class="site-loader__color" id="site-loader-color" src="/assets/img/logo-mark.webp" alt="" />
+      </div>
+      <span class="site-loader__percent" id="site-loader-percent">0%</span>
+    </div>
+
+    <!-- Progresso real do carregamento, em etapas:
+           10% HTML lido · 25% React montou a página · 15% fontes prontas
+           50% imagens e vídeo visíveis na primeira tela
+         O número mostrado persegue esse alvo suavemente e só chega a 100% quando
+         tudo terminou. Mínimo de 600ms para não "piscar"; máximo de 12s para não
+         prender a pessoa numa conexão lenta. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var loader = document.getElementById("site-loader");
+        var color = document.getElementById("site-loader-color");
+        var percent = document.getElementById("site-loader-percent");
+        var start = Date.now();
+        var shown = 0;
+        var done = false;
+        var fontsReady = !(document.fonts && document.fonts.ready);
+
+        if (!fontsReady) {
+          document.fonts.ready.then(
+            function () { fontsReady = true; },
+            function () { fontsReady = true; }
+          );
+        }
+
+        // Só conta imagens e vídeos que aparecem na tela agora: o que está mais
+        // abaixo continua carregando depois, sem prender o loader.
+        function isOnScreen(el) {
+          var rect = el.getBoundingClientRect();
+          return rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
+        }
+
+        // Vídeo com poster já "está pronto" para a pessoa quando o poster aparece:
+        // o vídeo em si pode continuar baixando com a página já visível.
+        var posters = {};
+        function posterLoaded(video) {
+          var src = video.getAttribute("poster");
+          if (!src) return false;
+          if (!posters[src]) {
+            posters[src] = new Image();
+            posters[src].src = src;
+          }
+          return posters[src].complete;
+        }
+
+        function mediaProgress() {
+          var items = document.querySelectorAll('#root img:not([loading="lazy"]), #root video');
+          var total = 0;
+          var ready = 0;
+          for (var i = 0; i < items.length; i++) {
+            var el = items[i];
+            if (!isOnScreen(el)) continue;
+            total++;
+            var isReady = el.tagName === "VIDEO"
+              ? el.readyState >= 2 || !!el.error || posterLoaded(el)
+              : el.complete;
+            if (isReady) ready++;
+          }
+          return { total: total, ready: ready };
+        }
+
+        function measure() {
+          var app = document.getElementById("root");
+          var mounted = !!app && app.childElementCount > 0;
+          var media = mediaProgress();
+          var value = 0;
+          if (document.readyState !== "loading") value += 10;
+          if (mounted) value += 25;
+          if (fontsReady) value += 15;
+          if (media.total > 0) value += 50 * (media.ready / media.total);
+          else if (mounted) value += 50;
+          // Não espera o evento "load": ele aguarda também as imagens do fim da
+          // página, que a pessoa ainda não está vendo.
+          var complete = fontsReady && mounted && media.ready === media.total;
+          return { value: value, complete: complete };
+        }
+
+        function render(value) {
+          color.style.clipPath = "inset(" + (100 - value) + "% 0 0 0)";
+          percent.textContent = value + "%";
+          loader.setAttribute("aria-valuenow", String(value));
+        }
+
+        function finish() {
+          if (done) return;
+          done = true;
+          render(100);
+          var wait = Math.max(0, 600 - (Date.now() - start));
+          setTimeout(function () { root.classList.add("is-loaded"); }, wait);
+        }
+
+        function tick() {
+          if (done) return;
+          var state = measure();
+          var goal = state.complete ? 100 : Math.min(state.value, 99);
+          // Aproxima 12% da distância por quadro: rápido no começo, suave no fim
+          shown += (goal - shown) * 0.12;
+          if (goal - shown < 0.5) shown = goal;
+          render(Math.floor(shown));
+          if (state.complete && shown >= 100) finish();
+          else requestAnimationFrame(tick);
+        }
+
+        render(0);
+        requestAnimationFrame(tick);
+        setTimeout(finish, 12000);
+      })();
+    </script>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
