@@ -9,6 +9,7 @@ import Checkout from "../pages/Checkout";
 import Colecao from "../pages/Colecao";
 import Contato from "../pages/Contato";
 import Home from "../pages/Home";
+import Payment from "../pages/Payment";
 import Personalizados from "../pages/Personalizados";
 import Processo from "../pages/Processo";
 import Products from "../pages/Products";
@@ -61,6 +62,17 @@ export default function AppRoutes({
               couponCode={couponCode}
               onComplete={onCheckoutComplete}
             />
+          </RequireAuth>
+        }
+      />
+
+      {/* ":orderId" é um segmento variável: em /pedido/7f1c2a9e-…/pagamento,
+          useParams() devolve { orderId: "7f1c2a9e-…" } */}
+      <Route
+        path="/pedido/:orderId/pagamento"
+        element={
+          <RequireAuth>
+            <Payment />
           </RequireAuth>
         }
       />

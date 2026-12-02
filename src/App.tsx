@@ -17,6 +17,7 @@ function AppContent() {
     "/dashboard",
     "/minha-conta",
     "/checkout",
+    "/pedido/",
     "/login",
     "/cadastro",
   ].some((path) => location.pathname.startsWith(path));

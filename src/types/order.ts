@@ -1,3 +1,5 @@
+import type { Payment } from "./payment";
+
 export type OrderStatus =
   | "PENDING"
   | "CONFIRMED"
@@ -25,4 +27,34 @@ export interface Order {
   createdAt: string;
   updatedAt: string;
   items: OrderItem[];
+  // Pedidos antigos não têm esses dados, por isso podem vir null.
+  customerName: string | null;
+  customerCpf: string | null;
+  customerPhone: string | null;
+  shippingZip: string | null;
+  shippingStreet: string | null;
+  shippingNumber: string | null;
+  shippingComplement: string | null;
+  shippingDistrict: string | null;
+  shippingCity: string | null;
+  shippingState: string | null;
+  // Só vem em GET /api/orders/:id (mais recente primeiro).
+  payments?: Payment[];
+}
+
+// Dados do comprador enviados ao criar o pedido (CPF/telefone/CEP só com dígitos).
+export interface OrderCustomerInput {
+  name: string;
+  cpf: string;
+  phone: string;
+}
+
+export interface ShippingAddressInput {
+  zip: string;
+  street: string;
+  number: string;
+  complement?: string;
+  district: string;
+  city: string;
+  state: string;
 }

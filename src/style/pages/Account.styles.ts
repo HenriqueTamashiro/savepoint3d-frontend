@@ -86,6 +86,7 @@ export const StyleScope = styled.div`
 .account__orderItems small { color: #777; font-size: 10px; }
 .account__orderItems > div > strong { font-size: 12px; }
 .account__orderCard > footer { padding: 12px 20px; border-top: 1px solid #d2d2cc; color: #666; font-size: 10px; text-align: right; }
+.account__payNow { display: inline-block; padding: 10px 14px; background: #111; color: #b6ff1a; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 820px) { .account__accountPage, .account__accountPage.account__menuCollapsed { grid-template-columns: 1fr; } .account__sidebar, .account__menuCollapsed .account__sidebar { min-height: auto; padding: 22px; } .account__menuCollapsed .account__sidebarHeader { justify-content: space-between; } .account__menuCollapsed .account__brand { display: initial; } .account__menuCollapsed .account__profile { display: none; } .account__menuCollapsed .account__navigation { display: none; } .account__profile { margin-top: 36px; } .account__navigation { grid-template-columns: repeat(2, 1fr); } .account__sidebarFooter { margin-top: 28px; } .account__overview { padding: 24px; } }
 @media (max-width: 560px) { .account__header { padding: 0 20px; } .account__overview, .account__ordersPanel { padding: 14px; } .account__welcome { min-height: 420px; padding: 28px 22px; } .account__welcome div { flex-direction: column; align-items: flex-start; } .account__summary { grid-template-columns: 1fr; } .account__discovery { align-items: flex-start; flex-direction: column; } .account__emptyState { padding: 28px; } .account__orderCard > header { grid-template-columns: 1fr 1fr; } .account__orderStatus { justify-self: start; } }
 
@@ -124,4 +125,4 @@ export const AccountPage = styled.main.attrs<{ $collapsed: boolean }>(({ $collap
 export const NavigationButton = styled.button.attrs<{ $active: boolean }>(({ $active }) => ({
   className: $active ? "account__activeTab" : undefined,
 }))``;
-
+export const PayNow = styled(Link).attrs({ className: "account__payNow" })``;

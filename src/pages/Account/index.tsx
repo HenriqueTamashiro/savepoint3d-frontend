@@ -334,6 +334,13 @@ export default function Account({ initialTab = "overview" }: AccountProps) {
                             <strong>− {formatPrice(order.discount)}</strong>
                           </footer>
                         )}
+                        {order.status === "PENDING" && (
+                          <footer>
+                            <S.PayNow to={`/pedido/${order.id}/pagamento`}>
+                              Pagar agora
+                            </S.PayNow>
+                          </footer>
+                        )}
                       </S.OrderCard>
                     ))}
                   </S.OrderList>

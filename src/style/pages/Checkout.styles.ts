@@ -37,6 +37,23 @@ export const StyleScope = styled.div`
 @media (max-width: 850px) { .checkout__layout { grid-template-columns: 1fr; } .checkout__summary { min-height: 480px; } }
 @media (max-width: 560px) { .checkout__header { padding: 0 22px; } .checkout__content { padding: 44px 22px; } .checkout__items article { grid-template-columns: 72px 1fr; } .checkout__items img { width: 72px; height: 90px; } .checkout__items article > strong { grid-column: 2; } .checkout__summary { padding: 42px 24px; } }
 
+
+/* Formulário do comprador */
+.checkout__form { margin-top: 48px; display: grid; gap: 36px; }
+.checkout__form fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.checkout__form legend { grid-column: 1 / -1; margin-bottom: 16px; padding: 0; font-size: 18px; font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+.checkout__field { display: grid; gap: 6px; align-content: start; }
+.checkout__field[data-wide] { grid-column: span 2; }
+.checkout__field > span { color: #75756f; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.checkout__field input, .checkout__field select { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid #c9c9c3; background: #fff; color: #111; font: inherit; font-size: 14px; }
+.checkout__field input:focus-visible, .checkout__field select:focus-visible { outline: 2px solid #83c900; outline-offset: 1px; border-color: #111; }
+.checkout__field [aria-invalid="true"] { border-color: #c0392b; }
+.checkout__field small { color: #c0392b; font-size: 11px; }
+.checkout__privacy { margin: 0; max-width: 720px; color: #6b6b65; font-size: 11px; line-height: 1.6; }
+.checkout__privacy a { color: #111; text-decoration: underline; }
+.checkout__cepHint { grid-column: span 2; align-self: end; min-height: 46px; display: flex; align-items: center; color: #75756f; font-size: 11px; }
+@media (max-width: 560px) { .checkout__form fieldset { grid-template-columns: 1fr; } .checkout__field[data-wide], .checkout__cepHint { grid-column: auto; } .checkout__cepHint { min-height: 0; } .checkout__cepHint:empty { display: none; } }
+
 `;
 
 export const Brand = styled(Link).attrs({ className: "checkout__brand" })``;
@@ -51,4 +68,7 @@ export const Layout = styled.div.attrs({ className: "checkout__layout" })``;
 export const Page = styled.main.attrs({ className: "checkout__page" })``;
 export const Summary = styled.aside.attrs({ className: "checkout__summary" })``;
 export const Total = styled.div.attrs({ className: "checkout__total" })``;
-
+export const BuyerForm = styled.form.attrs({ className: "checkout__form" })``;
+export const Field = styled.label.attrs({ className: "checkout__field" })``;
+export const CepHint = styled.p.attrs({ className: "checkout__cepHint" })``;
+export const Privacy = styled.p.attrs({ className: "checkout__privacy" })``;

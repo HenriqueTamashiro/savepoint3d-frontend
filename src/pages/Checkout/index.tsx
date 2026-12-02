@@ -1,81 +1,81 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { createOrder } from "../../services/orders";
-import { CartLine, Product } from "../../types/product";
+import type { InputHTMLAttributes } from "react";
+import { Link } from "react-router-dom";
 import { formatPrice } from "../../components/ProductCard/handler";
 import * as S from "../../style/pages/Checkout.styles";
+import { useCheckout } from "./handler";
+import {
+  BRAZILIAN_STATES,
+  BuyerErrors,
+  BuyerForm,
+  CheckoutProps,
+} from "./interface";
 
-interface CheckoutProps {
-  cart: CartLine[];
-  products: Product[];
-  couponCode: string;
-  onComplete: () => void;
+interface FieldProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "onChange" | "value" | "form"> {
+  name: keyof BuyerForm;
+  label: string;
+  values: BuyerForm;
+  errors: BuyerErrors;
+  onField: (field: keyof BuyerForm, value: string) => void;
+  wide?: boolean;
 }
 
-export default function Checkout({
-  cart,
-  products,
-  couponCode,
-  onComplete,
-}: CheckoutProps) {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const lines = useMemo(
-    () =>
-      cart.flatMap((line) => {
-        const product = products.find((item) => item.id === line.id);
-        return product
-          ? [{ ...line, product, lineTotal: product.price * line.qty }]
-          : [];
-      }),
-    [cart, products],
+// Um campo com rótulo e mensagem de erro. aria-invalid e aria-describedby
+// fazem o leitor de tela anunciar o erro junto com o campo.
+function Field({ name, label, values, errors, onField, wide, ...input }: FieldProps) {
+  const error = errors[name];
+  return (
+    <S.Field data-wide={wide || undefined}>
+      <span>{label}</span>
+      <input
+        {...input}
+        name={name}
+        value={values[name]}
+        onChange={(event) => onField(name, event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+      />
+      {error && <small id={`${name}-error`}>{error}</small>}
+    </S.Field>
   );
-  const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const discount = couponCode === "SAVE10" ? subtotal * 0.1 : 0;
-  const total = subtotal - discount;
+}
 
-  async function finishOrder() {
-    setLoading(true);
-    setError("");
-    try {
-      await createOrder(cart, couponCode);
-      onComplete();
-      navigate("/minha-conta", {
-        replace: true,
-        state: { tab: "orders", orderCreated: true },
-      });
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Não foi possível finalizar o pedido.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+export default function Checkout(props: CheckoutProps) {
+  const {
+    lines,
+    subtotal,
+    discount,
+    total,
+    form,
+    errors,
+    cepStatus,
+    loading,
+    error,
+    setField,
+    submit,
+  } = useCheckout(props);
+  const field = { values: form, errors, onField: setField };
 
   return (
     <S.StyleScope>
-      {
-        <S.Page>
-          <S.Header>
-            <S.Brand to="/">
-              SAVE POINT<span>3D</span>
-            </S.Brand>
-            <span>Checkout seguro</span>
-          </S.Header>
-          <S.Layout>
-            <S.Content>
-              <S.Eyebrow>Seu pedido</S.Eyebrow>
-              <h1>Confirme seu próximo checkpoint.</h1>
-              {lines.length === 0 ? (
-                <S.Empty>
-                  <h2>Seu carrinho está vazio.</h2>
-                  <Link to="/colecao">Explorar coleção</Link>
-                </S.Empty>
-              ) : (
+      <S.Page>
+        <S.Header>
+          <S.Brand to="/">
+            SAVE POINT<span>3D</span>
+          </S.Brand>
+          <span>Checkout seguro</span>
+        </S.Header>
+        <S.Layout>
+          <S.Content>
+            <S.Eyebrow>Seu pedido</S.Eyebrow>
+            <h1>Confirme seu próximo checkpoint.</h1>
+            {lines.length === 0 ? (
+              <S.Empty>
+                <h2>Seu carrinho está vazio.</h2>
+                <Link to="/colecao">Explorar coleção</Link>
+              </S.Empty>
+            ) : (
+              <>
                 <S.Items>
                   {lines.map((line) => (
                     <article key={line.id}>
@@ -91,39 +91,94 @@ export default function Checkout({
                     </article>
                   ))}
                 </S.Items>
-              )}
-            </S.Content>
-            <S.Summary>
-              <span>Resumo</span>
-              <h2>Total do pedido</h2>
-              <div>
-                <span>Subtotal</span>
-                <strong>{formatPrice(subtotal)}</strong>
-              </div>
-              {discount > 0 && (
-                <S.Discount>
-                  <span>Cupom SAVE10</span>
-                  <strong>− {formatPrice(discount)}</strong>
-                </S.Discount>
-              )}
-              <S.Total>
-                <span>Total</span>
-                <strong>{formatPrice(total)}</strong>
-              </S.Total>
-              <p>O estoque será reservado quando o pedido for confirmado.</p>
-              {error && <S.Error role="alert">{error}</S.Error>}
-              <button
-                type="button"
-                disabled={loading || lines.length === 0}
-                onClick={finishOrder}
-              >
-                {loading ? "Finalizando…" : "Confirmar pedido"}
-              </button>
-              <Link to="/colecao">← Continuar comprando</Link>
-            </S.Summary>
-          </S.Layout>
-        </S.Page>
-      }
+
+                {/* id="buyer-form": o botão do resumo (fora do <form>) envia
+                    este formulário pelo atributo form="buyer-form". */}
+                <S.BuyerForm id="buyer-form" onSubmit={submit} noValidate>
+                  <fieldset>
+                    <legend>Seus dados</legend>
+                    <Field {...field} name="name" label="Nome completo" autoComplete="name" wide />
+                    <Field {...field} name="cpf" label="CPF" inputMode="numeric" placeholder="000.000.000-00" />
+                    <Field {...field} name="phone" label="Celular" type="tel" autoComplete="tel-national" placeholder="(11) 98765-4321" />
+                  </fieldset>
+
+                  <fieldset>
+                    <legend>Endereço de entrega</legend>
+                    <Field {...field} name="zip" label="CEP" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" />
+                    <S.CepHint aria-live="polite">
+                      {cepStatus === "loading" && "Buscando endereço…"}
+                      {cepStatus === "notFound" && "CEP não encontrado. Preencha o endereço manualmente."}
+                    </S.CepHint>
+                    <Field {...field} name="street" label="Rua" autoComplete="address-line1" wide />
+                    <Field {...field} name="number" label="Número" />
+                    <Field {...field} name="complement" label="Complemento (opcional)" autoComplete="address-line2" />
+                    <Field {...field} name="district" label="Bairro" />
+                    <Field {...field} name="city" label="Cidade" autoComplete="address-level2" />
+                    <S.Field>
+                      <span>UF</span>
+                      <select
+                        name="state"
+                        value={form.state}
+                        onChange={(event) => setField("state", event.target.value)}
+                        aria-invalid={errors.state ? true : undefined}
+                        autoComplete="address-level1"
+                      >
+                        <option value="">—</option>
+                        {BRAZILIAN_STATES.map((uf) => (
+                          <option key={uf} value={uf}>
+                            {uf}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.state && <small>{errors.state}</small>}
+                    </S.Field>
+                  </fieldset>
+
+                  {/* LGPD art. 9º: informar a finalidade no momento da coleta. */}
+                  <S.Privacy>
+                    Usamos seu nome, CPF, celular e endereço somente para
+                    processar o pagamento, emitir a nota fiscal e entregar o
+                    pedido. Os dados de pagamento são tratados pelo gateway de
+                    pagamento. Saiba mais na{" "}
+                    <a href="/privacidade">Política de privacidade</a>.
+                  </S.Privacy>
+                </S.BuyerForm>
+              </>
+            )}
+          </S.Content>
+          <S.Summary>
+            <span>Resumo</span>
+            <h2>Total do pedido</h2>
+            <div>
+              <span>Subtotal</span>
+              <strong>{formatPrice(subtotal)}</strong>
+            </div>
+            {discount > 0 && (
+              <S.Discount>
+                <span>Cupom SAVE10</span>
+                <strong>− {formatPrice(discount)}</strong>
+              </S.Discount>
+            )}
+            <S.Total>
+              <span>Total</span>
+              <strong>{formatPrice(total)}</strong>
+            </S.Total>
+            <p>
+              Na próxima etapa você escolhe entre Pix e cartão. O estoque fica
+              reservado para o seu pedido.
+            </p>
+            {error && <S.Error role="alert">{error}</S.Error>}
+            <button
+              type="submit"
+              form="buyer-form"
+              disabled={loading || lines.length === 0}
+            >
+              {loading ? "Criando pedido…" : "Ir para o pagamento"}
+            </button>
+            <Link to="/colecao">← Continuar comprando</Link>
+          </S.Summary>
+        </S.Layout>
+      </S.Page>
     </S.StyleScope>
   );
 }

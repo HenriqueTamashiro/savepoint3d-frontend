@@ -1,8 +1,9 @@
 import { CartLine } from "../types/product";
-import { Order } from "../types/order";
+import { Order, OrderCustomerInput, ShippingAddressInput } from "../types/order";
+import { Payment } from "../types/payment";
 import { authenticatedFetch } from "./auth";
 
-async function authenticatedRequest(
+export async function authenticatedRequest(
   path: string,
   init?: RequestInit,
 ): Promise<Response> {
@@ -27,6 +28,11 @@ async function authenticatedRequest(
   return response;
 }
 
+// O backend manda valores Decimal como texto ("899.9"); aqui viram number.
+export function normalizePayment(payment: Payment): Payment {
+  return { ...payment, amount: Number(payment.amount) };
+}
+
 function normalizeOrder(order: Order): Order {
   return {
     ...order,
@@ -38,12 +44,15 @@ function normalizeOrder(order: Order): Order {
       unitPrice: Number(item.unitPrice),
       lineTotal: Number(item.lineTotal),
     })),
+    payments: order.payments?.map(normalizePayment),
   };
 }
 
 export async function createOrder(
   cart: CartLine[],
   couponCode: string,
+  customer: OrderCustomerInput,
+  shipping: ShippingAddressInput,
 ): Promise<Order> {
   const response = await authenticatedRequest("/api/orders", {
     method: "POST",
@@ -54,6 +63,8 @@ export async function createOrder(
         quantity: line.qty,
       })),
       couponCode: couponCode || undefined,
+      customer,
+      shipping,
     }),
   });
   return normalizeOrder((await response.json()) as Order);
@@ -63,4 +74,12 @@ export async function fetchMyOrders(): Promise<Order[]> {
   const response = await authenticatedRequest("/api/orders/me");
   const orders = (await response.json()) as Order[];
   return orders.map(normalizeOrder);
+}
+
+// Um pedido do usuário logado, com os pagamentos (usado na página de pagamento).
+export async function fetchOrder(orderId: string): Promise<Order> {
+  const response = await authenticatedRequest(
+    `/api/orders/${encodeURIComponent(orderId)}`,
+  );
+  return normalizeOrder((await response.json()) as Order);
 }
