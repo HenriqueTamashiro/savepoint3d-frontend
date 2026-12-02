@@ -71,6 +71,19 @@ export function ProductsAdmin() {
             />
           </label>
           <label>
+            Preço anterior (opcional)
+            <input
+              min="0"
+              step="0.01"
+              type="number"
+              value={form.compareAtPrice}
+              onChange={(event) =>
+                setField("compareAtPrice", event.target.value)
+              }
+              placeholder="Deixe vazio se não houver oferta"
+            />
+          </label>
+          <label>
             Categoria
             <input
               required

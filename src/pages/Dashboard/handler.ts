@@ -194,6 +194,8 @@ function toProductForm(product: AdminProduct): ProductForm {
     })),
     imageUrl: product.imageUrl,
     price: String(product.price),
+    compareAtPrice:
+      product.compareAtPrice === null ? "" : String(product.compareAtPrice),
     material: product.material,
     scale: product.scale,
     stock: product.stock === null ? "" : String(product.stock),
@@ -211,6 +213,7 @@ function toProductInput(
     scale: form.scale || undefined,
     material: form.material || undefined,
     price: form.price,
+    compareAtPrice: form.compareAtPrice || null,
     tag: form.tag || undefined,
     stock: form.stock === "" ? null : Number(form.stock),
     galleryImages: form.galleryImages,

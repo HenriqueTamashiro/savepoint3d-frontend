@@ -167,9 +167,15 @@ export default function ProductDetail({ products, onAddToCart }: ItemProps) {
               </div>
 
               <div className={stylesProduct.priceArea}>
-                {productDetailed.tag && (
-                  <span className={stylesProduct.tagOffer}>{productDetailed.tag}</span>
-                )}
+                {productDetailed.compareAtPrice !== null &&
+                  productDetailed.compareAtPrice > productDetailed.price && (
+                    <div>
+                      <span className={stylesProduct.tagOffer}>OFERTA</span>
+                      <span className={stylesProduct.offer}>
+                        {` De: ${formatPrice(productDetailed.compareAtPrice)}`}
+                      </span>
+                    </div>
+                  )}
                 <span className={stylesProduct.price}>
                   {`${formatPrice(productDetailed.price)}`}
                 </span>

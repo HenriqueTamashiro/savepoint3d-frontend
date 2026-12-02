@@ -19,6 +19,8 @@ export interface Product {
   scale: string;
   material: string;
   price: number;
+  /** Preço "De" real. Só vira selo OFERTA quando é maior que price. */
+  compareAtPrice: number | null;
   tag: string;
   stock: number | null;
   imageUrl: string;
@@ -41,6 +43,7 @@ export interface ApiProduct {
   scale: string | null;
   material: string | null;
   price: string;
+  compareAtPrice?: string | null;
   tag: string | null;
   stock: number | null;
   imageUrl: string | null;

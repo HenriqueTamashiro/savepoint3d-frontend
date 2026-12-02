@@ -21,6 +21,7 @@ export interface AdminProductInput {
   scale?: string;
   material?: string;
   price: string;
+  compareAtPrice?: string | null;
   tag?: string;
   stock: number | null;
   imageUrl?: string;

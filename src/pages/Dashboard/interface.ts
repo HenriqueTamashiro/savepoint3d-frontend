@@ -81,6 +81,7 @@ export const EMPTY_PRODUCT = {
   scale: "",
   material: "",
   price: "",
+  compareAtPrice: "",
   tag: "",
   stock: "",
   imageUrl: "",
