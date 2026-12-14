@@ -9,7 +9,14 @@ export async function createPayment(
 ): Promise<Payment> {
   const response = await authenticatedRequest(
     `/api/orders/${encodeURIComponent(orderId)}/payments`,
-    { method: "POST", body: JSON.stringify(input) },
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+      ...(input.method === "PIX" && {
+        signal: AbortSignal.timeout(30000),
+        retryUnauthorized: false,
+      }),
+    },
   );
   return normalizePayment((await response.json()) as Payment);
 }

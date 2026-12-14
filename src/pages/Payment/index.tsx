@@ -46,6 +46,10 @@ const CARD_FIELDS: {
 export default function Payment() {
   // "/pedido/:orderId/pagamento" → o ":orderId" da URL chega aqui.
   const { orderId = "" } = useParams<{ orderId: string }>();
+  return <PaymentForm key={orderId} orderId={orderId} />;
+}
+
+function PaymentForm({ orderId }: { orderId: string }) {
   const {
     order,
     loading,
@@ -61,6 +65,10 @@ export default function Payment() {
     copied,
     chooseMethod,
     generatePix,
+    uncertain,
+    checked,
+    checkOrder,
+    clearWarning,
     copyPix,
     simulatePaid,
     setCardField,
@@ -128,6 +136,7 @@ export default function Payment() {
                         key={option}
                         type="button"
                         role="tab"
+                        disabled={submitting || uncertain}
                         aria-selected={method === option}
                         onClick={() => chooseMethod(option)}
                       >
@@ -138,7 +147,40 @@ export default function Payment() {
 
                   {method === "PIX" && (
                     <S.Panel>
-                      {!pendingPix ? (
+                      {uncertain ? (
+                        <>
+                          <C.Error role="alert">
+                            Não foi possível confirmar se o Pix foi gerado. Para
+                            evitar cobrança em duplicidade, não gere outro Pix
+                            nem pague com cartão por enquanto.
+                          </C.Error>
+                          <p>
+                            Confira o extrato do banco e consulte o pedido. Se a
+                            dúvida continuar,{" "}
+                            <Link to="/contato">fale com a loja</Link> e informe
+                            o número do pedido.
+                          </p>
+                          <S.Primary
+                            type="button"
+                            disabled={submitting}
+                            onClick={checkOrder}
+                          >
+                            {submitting ? "Consultando…" : "Consultar pedido"}
+                          </S.Primary>
+                          {checked && (
+                            <>
+                              <p role="status">
+                                O pedido ainda está pendente. Só retome o
+                                pagamento se a loja confirmar que não há
+                                cobrança.
+                              </p>
+                              <S.Secondary type="button" onClick={clearWarning}>
+                                A loja confirmou que não há cobrança
+                              </S.Secondary>
+                            </>
+                          )}
+                        </>
+                      ) : !pendingPix ? (
                         <>
                           <p>
                             Gere o código e pague pelo app do seu banco. A
@@ -345,7 +387,7 @@ export default function Payment() {
                 <strong>{formatPrice(total)}</strong>
               </C.Total>
               <Link to="/minha-conta" state={{ tab: "orders" }}>
-                Pagar depois · Meus pedidos
+                {uncertain ? "Ver meus pedidos" : "Pagar depois · Meus pedidos"}
               </Link>
             </C.Summary>
           </C.Layout>

@@ -7,17 +7,33 @@ import {
 import { Payment } from "../types/payment";
 import { authenticatedFetch } from "./auth";
 
+export class OrderRequestError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function authenticatedRequest(
   path: string,
-  init?: RequestInit,
+  {
+    retryUnauthorized,
+    ...init
+  }: RequestInit & { retryUnauthorized?: boolean } = {},
 ): Promise<Response> {
-  const response = await authenticatedFetch(path, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
+  const response = await authenticatedFetch(
+    path,
+    {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
     },
-  });
+    retryUnauthorized,
+  );
 
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as {
@@ -26,7 +42,10 @@ export async function authenticatedRequest(
     const message = Array.isArray(data?.message)
       ? data.message.join(" ")
       : data?.message;
-    throw new Error(message ?? "Não foi possível concluir o pedido.");
+    throw new OrderRequestError(
+      response.status,
+      message ?? "Não foi possível concluir o pedido.",
+    );
   }
 
   return response;
@@ -81,9 +100,13 @@ export async function fetchMyOrders(): Promise<Order[]> {
 }
 
 // Um pedido do usuário logado, com os pagamentos (usado na página de pagamento).
-export async function fetchOrder(orderId: string): Promise<Order> {
+export async function fetchOrder(
+  orderId: string,
+  signal?: AbortSignal,
+): Promise<Order> {
   const response = await authenticatedRequest(
     `/api/orders/${encodeURIComponent(orderId)}`,
+    { signal, cache: "no-store" },
   );
   return normalizeOrder((await response.json()) as Order);
 }

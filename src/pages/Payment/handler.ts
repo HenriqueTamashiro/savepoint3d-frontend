@@ -1,13 +1,13 @@
-import { useEffect, useState, SubmitEvent } from "react";
+import { useEffect, useRef, useState, SubmitEvent } from "react";
 import { CardData, cardTokenizer } from "../../services/card-tokenizer";
-import { fetchOrder } from "../../services/orders";
+import { fetchOrder, OrderRequestError } from "../../services/orders";
 import {
   createPayment,
   fetchSavedCards,
   simulatePixPaid,
 } from "../../services/payments";
 import { Order } from "../../types/order";
-import { PaymentMethod, SavedCard } from "../../types/payment";
+import { Payment, PaymentMethod, SavedCard } from "../../types/payment";
 import {
   formatCardNumber,
   formatExpiry,
@@ -41,6 +41,37 @@ export function formatRemaining(expiresAt: string | null, now: number) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function usablePix(payment: Payment, now: number) {
+  return (
+    payment.method === "PIX" &&
+    payment.status === "PENDING" &&
+    !!payment.pixCopyPaste &&
+    !!payment.expiresAt &&
+    Date.parse(payment.expiresAt) > now
+  );
+}
+
+function resolved(order: Order, time: number) {
+  return (
+    order.status !== "PENDING" ||
+    order.payments?.some(
+      (payment) => payment.status === "PAID" || usablePix(payment, time),
+    )
+  );
+}
+
+// Guarda só o aviso por pedido, inclusive se a aba recarregar durante o POST.
+function pixWarning(orderId: string, active?: boolean) {
+  const key = `savepoint3d:pix:${orderId}`;
+  try {
+    if (active === true) sessionStorage.setItem(key, "1");
+    if (active === false) sessionStorage.removeItem(key);
+    return sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function usePayment(orderId: string) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,6 +80,9 @@ export function usePayment(orderId: string) {
   const [cardErrors, setCardErrors] = useState<CardErrors>({});
   const [installments, setInstallments] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const sendingPix = useRef(false);
+  const [uncertain, setUncertain] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -60,12 +94,34 @@ export function usePayment(orderId: string) {
   const [saveCard, setSaveCard] = useState(false);
 
   useEffect(() => {
-    fetchOrder(orderId)
-      .then(setOrder)
-      .catch((reason) =>
-        setError(errorMessage(reason, "Pedido não encontrado.")),
-      )
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    fetchOrder(orderId, controller.signal)
+      .then((current) => {
+        if (controller.signal.aborted) return;
+        const latest = current.payments?.[0];
+        const time = Date.now();
+        // Uma falha de comunicação pode ficar como FAILED mesmo com cobrança.
+        const unresolved =
+          latest?.method === "PIX" &&
+          (latest.status === "FAILED" ||
+            (latest.status === "PENDING" &&
+              (!latest.expiresAt || !latest.pixCopyPaste)));
+        if (resolved(current, time)) {
+          pixWarning(orderId, false);
+        } else {
+          setUncertain(unresolved || pixWarning(orderId));
+        }
+        setNow(time);
+        setOrder(current);
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted)
+          setError(errorMessage(reason, "Pedido não encontrado."));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [orderId]);
 
   useEffect(() => {
@@ -85,13 +141,7 @@ export function usePayment(orderId: string) {
     (order.status !== "PENDING" ||
       payments.some((payment) => payment.status === "PAID"));
   // O Pix ainda válido mais recente (a lista vem do mais novo para o mais velho).
-  const pendingPix = payments.find(
-    (payment) =>
-      payment.method === "PIX" &&
-      payment.status === "PENDING" &&
-      payment.expiresAt !== null &&
-      Date.parse(payment.expiresAt) > now,
-  );
+  const pendingPix = payments.find((payment) => usablePix(payment, now));
 
   // Enquanto houver Pix aguardando: relógio de 1s para a contagem regressiva
   // e consulta ao pedido a cada 5s para descobrir se o webhook confirmou.
@@ -117,14 +167,78 @@ export function usePayment(orderId: string) {
   }
 
   async function generatePix() {
+    if (
+      !order ||
+      sendingPix.current ||
+      submitting ||
+      uncertain ||
+      pendingPix ||
+      paid
+    )
+      return;
+    sendingPix.current = true;
     setSubmitting(true);
     setError("");
+    pixWarning(orderId, true);
     try {
-      await createPayment(orderId, { method: "PIX" });
-      setNow(Date.now());
-      await refresh();
+      const pix = await createPayment(orderId, { method: "PIX" });
+      const time = Date.now();
+      if (!usablePix(pix, time) && pix.status !== "PAID") {
+        setUncertain(true);
+        return;
+      }
+      pixWarning(orderId, false);
+      setNow(time);
+      setOrder({
+        ...order,
+        payments: [pix, ...payments.filter((p) => p.id !== pix.id)],
+      });
     } catch (reason) {
-      setError(errorMessage(reason, "Não foi possível gerar o Pix."));
+      if (
+        reason instanceof OrderRequestError &&
+        ((reason.status < 500 && reason.status !== 408) ||
+          (reason.status === 503 &&
+            reason.message === "O pagamento online ainda não está disponível"))
+      ) {
+        pixWarning(orderId, false);
+        setError(
+          reason.status === 401 ? "Faça login para continuar." : reason.message,
+        );
+      } else {
+        setUncertain(true);
+      }
+    } finally {
+      sendingPix.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  function clearWarning() {
+    pixWarning(orderId, false);
+    setUncertain(false);
+    setChecked(false);
+    setError("");
+  }
+
+  async function checkOrder() {
+    if (submitting) return;
+    setSubmitting(true);
+    setChecked(false);
+    setError("");
+    try {
+      const current = await fetchOrder(orderId, AbortSignal.timeout(15000));
+      const time = Date.now();
+      setNow(time);
+      setOrder(current);
+      if (resolved(current, time)) {
+        clearWarning();
+      } else {
+        setChecked(true);
+      }
+    } catch {
+      setError(
+        "Não foi possível consultar o pedido agora. Confira sua conexão ou fale com a loja.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -171,6 +285,7 @@ export function usePayment(orderId: string) {
 
   async function payWithCard(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting || uncertain || paid) return;
     const usingSaved = selectedCard !== NEW_CARD;
     if (!usingSaved) {
       const found = validateCard(card);
@@ -218,6 +333,7 @@ export function usePayment(orderId: string) {
   }
 
   function chooseMethod(next: PaymentMethod) {
+    if (submitting || uncertain) return;
     setMethod(next);
     setError("");
   }
@@ -237,6 +353,10 @@ export function usePayment(orderId: string) {
     copied,
     chooseMethod,
     generatePix,
+    uncertain,
+    checked,
+    checkOrder,
+    clearWarning,
     copyPix,
     simulatePaid,
     setCardField,

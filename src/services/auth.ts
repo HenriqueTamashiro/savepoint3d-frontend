@@ -85,6 +85,7 @@ export function refreshAuthSession(): Promise<AuthSession | null> {
 export async function authenticatedFetch(
   path: string,
   init: RequestInit = {},
+  retryUnauthorized = true,
 ): Promise<Response> {
   let session = getAuthSession();
   if (!session) session = await refreshAuthSession();
@@ -102,7 +103,7 @@ export async function authenticatedFetch(
   };
 
   const response = await send(session.accessToken);
-  if (response.status !== 401) return response;
+  if (response.status !== 401 || !retryUnauthorized) return response;
 
   const renewedSession = await refreshAuthSession();
   if (!renewedSession) return response;
